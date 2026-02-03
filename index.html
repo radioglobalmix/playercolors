@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang=pt-PT>
+<head>
+<title>Radio Globalmix</title>
+<meta name="description" content="Radio Globalmix" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta http-equiv=X-UA-Compatible content="IE=Edge"/>
+<meta property="og:title" content="Radio Globalmix Player" />
+<meta property="og:description" content="Radio Globalmix" />
+<link rel="icon" type="image/png" href="https://imgur.com/1mzO56o.png" sizes="48x48" />
+<link rel="icon" type="image/png" href="https://imgur.com/1mzO56o.png" sizes="96x96" />
+<link rel="icon" type="image/png" href="https://imgur.com/1mzO56o.png" sizes="144x144" />
+<link rel="icon" type="image/png" href="https://imgur.com/1mzO56o.png" sizes="192x192" />
+<link rel="apple-touch-icon" href="https://imgur.com/1mzO56o.png" sizes="180x180"/>
+    <style>
+        :root { --primary: #1db954; --bg: #0a0a0a; --card: #121212; --yellow: #ffff00; }
+        body { background: var(--bg); font-family: 'Inter', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+
+        .player-container {
+            background: var(--card);
+            width: 400px;
+            height: 250px;
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            border: 2px solid var(--primary);
+            box-shadow: 0 0 20px rgba(29, 185, 84, 0.2);
+            animation: border-rgb 8s linear infinite;
+        }
+
+        @keyframes border-rgb {
+            0%   { border-color: #ff0000; box-shadow: 0 0 25px rgba(255, 0, 0, 0.3); }
+            30%  { border-color: #ffff00; box-shadow: 0 0 25px rgba(255, 255, 0, 0.3); }
+            60%  { border-color: #0000ff; box-shadow: 0 0 25px rgba(0, 0, 255, 0.3); }
+            100% { border-color: #ff0000; box-shadow: 0 0 25px rgba(255, 0, 0, 0.3); }
+        }
+
+        .top-info-bar {
+            background: rgba(255,255,255,0.03);
+            padding: 12px 18px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            gap: 15px;
+        }
+
+        .label-live {
+            font-size: 11px;
+            color: #fff;
+            background: var(--primary);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            animation: bg-rgb 8s linear infinite;
+        }
+
+        @keyframes bg-rgb {
+            0% { background: #ff0000; } 30% { background: #ffff00; color: #000; } 60% { background: #0000ff; color: #fff; } 100% { background: #ff0000; }
+        }
+
+        .scroll-wrapper { flex: 1; overflow: hidden; white-space: nowrap; }
+
+        #trackTitle {
+            display: inline-block;
+            font-size: 1rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #8b00ff, #ff0000);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: marquee 12s linear infinite, rainbow 3s linear infinite;
+        }
+
+        @keyframes rainbow { to { background-position: 200% center; } }
+
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            padding: 20px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .left-controls { flex: 1; display: flex; flex-direction: column; gap: 15px; }
+        .play-row { display: flex; align-items: center; gap: 15px; }
+
+        .play-btn {
+            background: #fff; border: none; width: 55px; height: 55px; border-radius: 50%;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s;
+        }
+        .play-btn:hover { transform: scale(1.1); }
+        .play-btn svg { width: 24px; fill: #000; }
+
+        .vol-slider { flex-grow: 1; accent-color: var(--primary); cursor: pointer; height: 5px; animation: accent-rgb 8s linear infinite; }
+        @keyframes accent-rgb { 0% { accent-color: #ff0000; } 50% { accent-color: #00ff00; } 100% { accent-color: #ff0000; } }
+
+        .listeners-row { display: flex; align-items: center; gap: 12px; margin-top: 5px; }
+        .live-dot { 
+            width: 10px; height: 10px; border-radius: 50%; 
+            animation: pulse 1.5s infinite, bg-rgb 8s linear infinite;
+        }
+        
+        #listeners { font-size: 1.8rem; font-weight: 900; line-height: 1; animation: text-rgb 8s linear infinite; }
+        @keyframes text-rgb { 0% { color: #ff0000; } 30% { color: #ffff00; } 60% { color: #00d4ff; } 100% { color: #ff0000; } }
+
+        /* AJUSTE: Texto Ouvintes em AMARELO */
+        .listeners-label { 
+            font-size: 10px; 
+            color: var(--yellow); 
+            text-transform: uppercase; 
+            font-weight: 800; 
+            letter-spacing: 0.5px;
+            text-shadow: 0 0 5px rgba(255, 255, 0, 0.3);
+        }
+
+        .right-cover { width: 115px; height: 115px; flex-shrink: 0; }
+        #coverImg {
+            width: 100%; height: 100%; object-fit: cover; border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .visualizer-area { height: 45px; width: 100%; }
+        #visualizer { width: 100%; height: 100%; display: block; }
+
+        @keyframes marquee { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        @keyframes pulse { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.3); opacity: 0.5; } 100% { transform: scale(1); opacity: 1; } }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="player-container">
+    <div class="top-info-bar">
+        <span class="label-live">LIVE</span>
+        <div class="scroll-wrapper">
+            <span id="trackTitle">A sintonizar Radio...</span>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="left-controls">
+            <div class="play-row">
+                <button class="play-btn" id="masterPlay">
+                    <svg id="pIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    <svg id="sIcon" class="hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                </button>
+                <input type="range" class="vol-slider" id="volSlider" min="0" max="1" step="0.01" value="1.0">
+            </div>
+
+            <div class="listeners-row">
+                <div class="live-dot"></div>
+                <div style="display: flex; flex-direction: column;">
+                    <span id="listeners">0</span>
+                    <span class="listeners-label">Ouvintes</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="right-cover">
+            <img id="coverImg" src="https://i.imgur.com/1iioOXn.png" alt="Cover">
+        </div>
+    </div>
+
+    <div class="visualizer-area">
+        <canvas id="visualizer"></canvas>
+    </div>
+</div>
+
+<audio id="radio" src="https://s2.stmxp.net:7220/stream" crossorigin="anonymous"></audio>
+
+<script>
+    const radio = document.getElementById('radio');
+    const trackTitle = document.getElementById('trackTitle');
+    const masterPlay = document.getElementById('masterPlay');
+    const coverImg = document.getElementById('coverImg');
+    const listenersTxt = document.getElementById('listeners');
+
+    async function updateMetadata() {
+        const url = "https://s2.stmxp.net:7220/7.html";
+        const proxy = "https://api.codetabs.com/v1/proxy?quest="; 
+        try {
+            const response = await fetch(proxy + url);
+            const text = await response.text();
+            const parts = text.replace(/<[^>]*>/g, '').split(',');
+            if (parts.length >= 7) {
+                const music = parts[6].trim() || "Radio Elite";
+                if (music !== trackTitle.innerText) {
+                    trackTitle.innerText = music;
+                    coverImg.src = `https://i.imgur.com/1iioOXn.png{music.length}`;
+                }
+                listenersTxt.innerText = parts[0]; 
+            }
+        } catch (e) { console.log("Erro metadados"); }
+    }
+    setInterval(updateMetadata, 8000);
+    updateMetadata();
+
+    let audioCtx, analyser, dataArray, canvas, ctx;
+    function initVis() {
+        if (audioCtx) return;
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        analyser = audioCtx.createAnalyser();
+        const source = audioCtx.createMediaElementSource(radio);
+        source.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        analyser.fftSize = 64;
+        dataArray = new Uint8Array(analyser.frequencyBinCount);
+        canvas = document.getElementById('visualizer');
+        ctx = canvas.getContext('2d');
+
+        function draw() {
+            requestAnimationFrame(draw);
+            analyser.getByteFrequencyData(dataArray);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const barWidth = (canvas.width / dataArray.length);
+            dataArray.forEach((v, i) => {
+                const h = (v / 255) * canvas.height;
+                ctx.fillStyle = `hsla(${(i * 10) + (Date.now()/50) % 360}, 100%, 50%, ${0.5 + (v/255)})`;
+                ctx.fillRect(i * barWidth, canvas.height - h, barWidth - 1, h);
+            });
+        }
+        draw();
+    }
+
+    masterPlay.onclick = () => {
+        initVis();
+        if (radio.paused) {
+            radio.play();
+            document.getElementById('pIcon').classList.add('hidden');
+            document.getElementById('sIcon').classList.remove('hidden');
+        } else {
+            radio.pause();
+            document.getElementById('pIcon').classList.remove('hidden');
+            document.getElementById('sIcon').classList.add('hidden');
+        }
+    };
+
+    document.getElementById('volSlider').oninput = (e) => radio.volume = e.target.value;
+</script>
+
+</body>
+</html>
